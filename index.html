@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUN: CNMB Voting</title>
+<meta name="claude:search" content="MUN: CNMB Voting is a live parliamentary voting chamber for Model United Nations. A chair opens a session with a join code, puts a Legislative Bill or Motion to a timed vote, and delegates vote Aye, Nay or Abstain. Results can be downloaded as a table image. Styled like a congressional chamber.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3efe6;--card:#fffdf8;--ink:#1a2238;--mut:#667;--navy:#14284b;--gold:#b08a2e;--line:#d9d1bd;--aye:#1f6b3a;--nay:#9b2226;--abs:#7a6a2a;--nv:#666e80;--on-navy:#f6f1e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1426;--card:#142039;--ink:#ece6d4;--mut:#9aa3b8;--navy:#0a1020;--gold:#d4ae52;--line:#2a3a5c;--aye:#4fb877;--nay:#e0636a;--abs:#d4ae52;--nv:#8d97ae}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1426;--card:#142039;--ink:#ece6d4;--mut:#9aa3b8;--navy:#0a1020;--gold:#d4ae52;--line:#2a3a5c;--aye:#4fb877;--nay:#e0636a;--abs:#d4ae52;--nv:#8d97ae}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+header{background:var(--navy);color:var(--on-navy);border-bottom:4px solid var(--gold);padding:18px 20px;display:flex;align-items:center;gap:14px}
+header svg{flex:none}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.02em}
+header h1{font-size:30px;line-height:1}
+header small{display:block;letter-spacing:.22em;text-transform:uppercase;font-size:10.5px;color:var(--gold);margin-top:4px}
+#codepill{margin-left:auto;text-align:right;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+#codepill b{display:block;font:700 24px "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;color:var(--on-navy)}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:3px;padding:20px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:24px;color:var(--navy);margin-bottom:4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card h2{color:var(--gold)}}
+:root[data-theme="dark"] .card h2{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:9px 10px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0}
+.code{font:700 22px "Cormorant Garamond",Georgia,serif;letter-spacing:.3em;text-transform:uppercase;text-align:center}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:3px;border:1px solid var(--navy);background:var(--navy);color:var(--on-navy);padding:10px 16px;margin-top:14px}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}
+button.gold{background:var(--gold);border-color:var(--gold);color:#1a1405}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:var(--navy);color:var(--on-navy);padding:3px 9px;border-radius:2px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0;font-size:14px}.meta dt{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;padding-top:2px}.meta dd{margin:0}
+.timer{font:700 44px "Cormorant Garamond",Georgia,serif;color:var(--gold);letter-spacing:.05em}
+.votes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.votes button{padding:18px 8px;font-size:17px;letter-spacing:.12em;text-transform:uppercase;margin:0;color:#fff}
+.v-aye{background:var(--aye);border-color:var(--aye)}.v-nay{background:var(--nay);border-color:var(--nay)}.v-abs{background:#6b5d22;border-color:#6b5d22}
+.note{padding:12px 14px;border-left:4px solid var(--gold);background:var(--bg);font-size:14px}
+table.res{width:100%;border-collapse:collapse;margin-top:10px}
+table.res th,table.res td{padding:9px 12px;border:1px solid var(--line);text-align:left}
+table.res th{background:var(--navy);color:var(--on-navy);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+table.res td:last-child{text-align:right;font-weight:600;width:90px}
+.out{display:inline-block;margin-top:10px;font:700 20px "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;padding:4px 14px;border:2px solid currentColor}
+.carried{color:var(--aye)}.failed{color:var(--nay)}.tied{color:var(--abs)}
+ul.roster{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+ul.roster li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+ul.roster span{color:var(--mut)}
+.chk{display:flex;gap:8px;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-weight:400;font-size:14px;color:var(--ink)}.chk input{width:auto}
+.atts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px;margin-top:4px}
+.sm{padding:5px 10px;margin:0 0 0 4px;font-size:12px}.timer.s{font-size:30px}.mut{color:var(--mut)}.pause{color:var(--nay)}
+ol.q{margin:6px 0;padding-left:20px}ol.q li{padding:4px 0}
+h3{font-size:19px;color:var(--navy);margin:14px 0 4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h3{color:var(--gold)}}
+:root[data-theme="dark"] h3{color:var(--gold)}
+.err{color:var(--nay);font-size:13px;min-height:18px;margin-top:8px}
+.hidden{display:none!important}
+.tally{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;text-align:center}
+.tally div{border:1px solid var(--line);padding:8px 4px}.tally b{display:block;font:700 28px "Cormorant Garamond",Georgia,serif}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:0 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="none" stroke="#d4ae52" stroke-width="2"/><circle cx="23" cy="23" r="16" fill="none" stroke="#d4ae52" stroke-width="1"/><path d="M23 9l3.8 8.2 8.9 1-6.6 6 1.9 8.8L23 28.600 15 33l1.900-8.800-6.600-6 8.900-1z" fill="#d4ae52"/></svg>
+  <div><h1>MUN: CNMB Voting</h1><small>Official Chamber Proceedings</small></div>
+  <div id="codepill" class="hidden">Session Code<b id="codeval"></b></div>
+</header>
+<main>
+  <div id="boot" class="note">Opening the chamber…</div>
+  <section id="home" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>Convene a Session</h2>
+        <p class="sub">Open the chamber as Chair and share the code with delegates.</p>
+        <label for="hn">Your name</label><input id="hn" maxlength="60" autocomplete="off">
+        <label for="hpos">Your position (the Chair presides and does not vote)</label><select id="hpos"></select>
+        <label>Roll call — tick the positions that are present</label>
+        <div class="atts" id="att"></div>
+        <button class="gold" id="bc">Open Session</button><div class="err" id="ce"></div>
+      </div>
+      <div class="card">
+        <h2>Join a Session</h2>
+        <p class="sub">Enter the code given by the Chair.</p>
+        <label for="jc">Session code</label>
+        <div class="row"><input id="jc" class="code" maxlength="6" autocomplete="off"><button id="bf" style="margin:0;flex:none;width:auto" class="ghost">Find</button></div>
+        <div id="jf" class="hidden">
+          <label for="jn">Your name</label><input id="jn" maxlength="60" autocomplete="off">
+          <label for="jp">Your position</label><select id="jp"></select>
+          <button id="bj">Take My Seat</button>
+        </div>
+        <div class="err" id="je"></div>
+      </div>
+    </div>
+  </section>
+  <section id="sess" class="hidden">
+    <div id="closedbar" class="note hidden" style="margin-bottom:14px"><b>This session is closed.</b> Voting has ended; results can still be downloaded. <button class="ghost sm" id="bl">Leave session</button></div>
+    <div id="chairbar" class="hidden" style="margin-bottom:14px"><button class="ghost" id="bcs" style="margin:0">Close Session</button></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start">
+      <div style="grid-column:span 2;min-width:0">
+        <div id="live"></div>
+        <div id="hostbox" class="card hidden">
+          <h2>Put a Matter to Vote</h2>
+          <p class="sub">The Chair opens the floor for one matter at a time.</p>
+          <label for="it">Type</label>
+          <select id="it"><option>Legislative Bill</option><option>Motion</option></select>
+          <label for="ih">Title / reference (optional)</label><input id="ih" maxlength="120">
+          <label for="ii">Initiator</label><input id="ii" maxlength="120">
+          <label for="is">Sponsors</label><input id="is" maxlength="200">
+          <label for="im">Time to vote (minutes)</label><input id="im" type="number" min="0.5" step="0.5" value="2">
+          <button class="gold" id="bo">Open Voting</button><div class="err" id="oe"></div>
+        </div>
+        <div id="hist"></div>
+      </div>
+      <div style="min-width:0">
+        <div class="card"><h2>Speakers’ List</h2>
+          <div id="spkctl" class="hidden"><label for="ss">Speaking time (seconds)</label><input id="ss" type="number" min="5" step="5" value="60"></div>
+          <div id="spkdyn"></div>
+        </div>
+        <div class="card"><h2>The Chamber</h2><p class="sub" id="rc"></p><ul class="roster" id="roster"></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>MUN: CNMB Voting</footer>
+<script>
+const POSITIONS=['General Coordinator','President','Vice-President','Secretary-General','Deputy-Secretary-General','President of the General Assembly','Vice-President of the General Assembly','Under-Secretary-General of the Security Council','Under-Secretary-General of Crisis','Chief of Staff','Deputy Chief of Staff','Secretary of Projects & Activities','Deputy Secretary of Projects & Activities','Secretary of Education','Deputy Secretary of Education','Secretary of IT','Deputy Secretary of IT','Secretary of Press','Deputy Secretary of Press','Secretary of Treasury','Deputy Secretary of Treasury'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={uid:null,code:null,session:null,members:[],items:[],votes:[],speakers:[]};
+let db,dl,unsubs=[],tick=null,sig='';
+const isHost=()=>S.session&&S.session.hostId===S.uid;
+const me=()=>S.members.find(m=>m.uid===S.uid);
+const hostPos=()=>S.members.find(m=>m.uid===S.session.hostId)?.position;
+const gen=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+const closed=it=>!!it.closedAt||(!it.pausedAt&&Date.now()>=it.endsAt);
+const endTime=it=>it.closedAt||it.endsAt;
+const remain=it=>Math.max(0,it.endsAt-(it.pausedAt||Date.now()));
+const fmt=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms%60000/1000)).padStart(2,'0');
+const speakingNow=()=>S.speakers.find(s=>s.status==='speaking'&&Date.now()<s.endsAt);
+const sref=uid=>db.doc('speakers/'+S.code+'_'+uid);
+function setHTML(el,h){if(el._h!==h){el.innerHTML=h;el._h=h}}
+const show=v=>{['boot','home','sess'].forEach(k=>$(k).classList.toggle('hidden',k!==v))};
+function tally(it){
+  const hp=hostPos(),hid=S.session.hostId;
+  const pp=new Set(S.session.positions.filter(p=>p.present&&p.name!==hp).map(p=>p.name));
+  const ids=new Set(S.members.filter(m=>pp.has(m.position)&&m.uid!==hid).map(m=>m.uid));
+  const vs=S.votes.filter(v=>v.n===it.n&&ids.has(v.uid)),c=k=>vs.filter(v=>v.choice===k).length;
+  const aye=c('aye'),nay=c('nay'),abs=c('abs'),total=pp.size;
+  return{aye,nay,abs,nv:total-aye-nay-abs,total,cast:aye+nay+abs,out:aye>nay?'CARRIED':aye<nay?'FAILED':'TIED'};
+}
+async function init(){
+  try{const u=await claude.use('user');S.uid=await u?.id()}catch(e){}
+  db=await claude.use('db');dl=await claude.use('downloads');
+  POSITIONS.forEach((p,i)=>{
+    const o=document.createElement('option');o.textContent=p;o.value=i;$('hpos').appendChild(o);
+    const l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox" checked data-i="'+i+'"> '+esc(p);$('att').appendChild(l);
+  });
+  const sync=()=>{document.querySelectorAll('#att input').forEach(c=>{const own=c.dataset.i===$('hpos').value;if(own)c.checked=true;c.disabled=own})};
+  $('hpos').onchange=sync;sync();
+  if(!db||!S.uid){$('boot').textContent='Please open this page while signed in to claude.ai to use the voting chamber.';return}
+  let last=null;try{last=localStorage.getItem('cnmb-last')}catch(e){}
+  if(last){try{await enter(last,true);return}catch(e){}}
+  show('home');
+}
+$('bc').onclick=async()=>{
+  const name=$('hn').value.trim();if(!name){$('ce').textContent='Please enter your name.';return}
+  const positions=POSITIONS.map((p,i)=>({name:p,present:document.querySelector('#att input[data-i="'+i+'"]').checked}));
+  const mine=POSITIONS[$('hpos').value];
+  $('bc').disabled=true;$('ce').textContent='';
+  try{
+    let code;for(let i=0;i<8;i++){code=gen();const s=await db.doc('sessions/'+code).get();if(!s.exists)break}
+    await db.doc('sessions/'+code).set({code,hostId:S.uid,hostName:name,positions,createdAt:Date.now()});
+    await db.doc('members/'+code+'_'+S.uid).set({code,uid:S.uid,name,position:mine,joinedAt:Date.now()});
+    await enter(code);
+  }catch(e){$('ce').textContent='Could not open the session. Make sure you have permission to contribute.'}
+  $('bc').disabled=false;
+};
+let found=null;
+$('bf').onclick=async()=>{
+  const code=$('jc').value.trim().toUpperCase();$('je').textContent='';$('jf').classList.add('hidden');
+  if(code.length<6){$('je').textContent='Codes have 6 characters.';return}
+  try{
+    const s=await db.doc('sessions/'+code).get();
+    if(!s.exists){$('je').textContent='No session found with that code.';return}
+    found=s.data();
+    const ms=(await db.collection('members').where('code','==',code).get()).docs.map(d=>d.data());
+    if(ms.some(m=>m.uid===S.uid)){await enter(code);return}
+    if(found.closed){$('je').textContent='This session has been closed.';return}
+    const taken=new Set(ms.map(m=>m.position)),sel=$('jp');sel.innerHTML='';
+    found.positions.filter(p=>p.present&&!taken.has(p.name)).forEach(p=>{const o=document.createElement('option');o.textContent=p.name;sel.appendChild(o)});
+    if(!sel.options.length){$('je').textContent='All present positions have already been taken.';return}
+    $('jf').classList.remove('hidden');
+  }catch(e){$('je').textContent='Could not look up the session.'}
+};
+$('bj').onclick=async()=>{
+  const name=$('jn').value.trim();if(!name){$('je').textContent='Please enter your name.';return}
+  $('bj').disabled=true;
+  try{
+    await db.doc('members/'+found.code+'_'+S.uid).set({code:found.code,uid:S.uid,name,position:$('jp').value,joinedAt:Date.now()});
+    await enter(found.code);
+  }catch(e){$('je').textContent='Could not join. Make sure you have permission to contribute.'}
+  $('bj').disabled=false;
+};
+async function enter(code,silent){
+  const s=await db.doc('sessions/'+code).get();
+  if(!s.exists)throw new Error('none');
+  S.code=code;S.session=s.data();
+  unsubs.forEach(f=>f());unsubs=[];
+  unsubs.push(db.doc('sessions/'+code).onSnapshot(sn=>{if(sn.exists){S.session=sn.data();if(!$('sess').classList.contains('hidden'))renderAll()}}));
+  const sub=(col,key,sort)=>new Promise(res=>{let first=true;
+    const u=db.collection(col).where('code','==',code).onSnapshot(snap=>{
+      S[key]=snap.docs.map(d=>({...d.data()})).sort(sort);
+      if(first){first=false;res()}else renderAll();
+    },()=>{if(first){first=false;res()}});unsubs.push(u)});
+  await Promise.all([sub('members','members',(a,b)=>a.joinedAt-b.joinedAt),sub('items','items',(a,b)=>a.n-b.n),sub('votes','votes',()=>0),sub('speakers','speakers',(a,b)=>a.at-b.at)]);
+  if(!isHost()&&!me())throw new Error('not seated');
+  try{localStorage.setItem('cnmb-last',code)}catch(e){}
+  $('codepill').classList.remove('hidden');$('codeval').textContent=code;
+  $('spkctl').classList.toggle('hidden',!isHost());
+  show('sess');renderAll();
+  clearInterval(tick);tick=setInterval(onTick,1000);
+}
+function onTick(){
+  const open=S.items.find(i=>!closed(i)),cd=$('cd');
+  if(open&&cd){cd.textContent=fmt(remain(open))}
+  const cur=speakingNow(),sc=$('scd');if(cur&&sc)sc.textContent=fmt(cur.endsAt-Date.now());
+  if(isHost())S.speakers.filter(s=>s.status==='speaking'&&Date.now()>=s.endsAt).forEach(s=>sref(s.uid).delete().catch(()=>{}));
+  const n=S.items.map(i=>closed(i)?1:0).join('')+(cur?cur.uid:'-');
+  if(n!==sig)renderAll();
+}
+function renderAll(){
+  const open=S.items.find(i=>!closed(i));
+  sig=S.items.map(i=>closed(i)?1:0).join('')+(speakingNow()?.uid||'-');
+  const cl=!!S.session.closed;
+  $('hostbox').classList.toggle('hidden',!(isHost()&&!open&&!cl));
+  $('chairbar').classList.toggle('hidden',!(isHost()&&!cl));
+  $('closedbar').classList.toggle('hidden',!cl);
+  renderLive(open);renderHist();renderSpk();renderRoster(open);onTick();
+}
+function renderLive(it){
+  if(!it){setHTML($('live'),`<div class="card"><h2>${S.session.closed?'Session Closed':'The Floor Is Quiet'}</h2><p class="sub">${S.session.closed?'The Chair has closed this session. Results of every matter remain below.':isHost()?'Put a matter to vote below.':'Waiting for the Chair to open voting on a matter.'}</p></div>`);return}
+  const t=tally(it),mine=S.votes.find(v=>v.n===it.n&&v.uid===S.uid),paused=!!it.pausedAt;
+  let h=`<span class="tag">${esc(it.type)}</span> <h2 style="display:inline;margin-left:6px">${esc(it.title||'Now before the chamber')}</h2>
+  <dl class="meta"><dt>Initiator</dt><dd>${esc(it.initiator)}</dd><dt>Sponsors</dt><dd>${esc(it.sponsors)}</dd></dl>
+  <div class="timer" id="cd"></div>${paused?'<div class="pause"><b>VOTING PAUSED</b> — the clock is stopped.</div>':''}`;
+  if(isHost()){}else if(mine){const L={aye:'Aye',nay:'Nay',abs:'Abstain'};h+=`<div class="note" style="margin-top:10px">Your vote has been recorded: <b>${L[mine.choice]}</b>.</div>`}
+  else h+=`<div class="votes"><button class="v-aye" data-v="aye" ${paused?'disabled':''}>Aye</button><button class="v-nay" data-v="nay" ${paused?'disabled':''}>Nay</button><button class="v-abs" data-v="abs" ${paused?'disabled':''}>Abstain</button></div>`;
+  if(isHost())h+=`<div class="note" style="margin-top:12px">${t.cast} of ${t.total} present delegates have voted. Counts are revealed when voting closes.</div>
+  <button class="ghost" data-act="${paused?'resume':'pause'}">${paused?'Resume Voting':'Pause Voting'}</button> <button class="ghost" data-act="stop">Stop the Vote</button>`;
+  setHTML($('live'),`<div class="card">${h}<div class="err" id="ve"></div></div>`);
+}
+$('live').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const it=S.items.find(i=>!closed(i));if(!it)return;
+  const ref=db.doc('items/'+S.code+'_'+it.n);
+  try{
+    if(b.dataset.v){if(it.pausedAt||closed(it)||S.session.closed||isHost())return;b.disabled=true;await db.doc('votes/'+S.code+'_'+it.n+'_'+S.uid).set({code:S.code,n:it.n,uid:S.uid,choice:b.dataset.v,at:Date.now()})}
+    else if(b.dataset.act==='pause')await ref.update({pausedAt:Date.now()});
+    else if(b.dataset.act==='resume')await ref.update({endsAt:it.endsAt+(Date.now()-it.pausedAt),pausedAt:null});
+    else if(b.dataset.act==='stop')await ref.update({closedAt:Date.now(),pausedAt:null});
+  }catch(err){const v=$('ve');if(v)v.textContent='That action could not be completed. Please try again.';b.disabled=false}
+};
+$('bo').onclick=async()=>{
+  const ini=$('ii').value.trim(),sp=$('is').value.trim(),min=parseFloat($('im').value);
+  if(!ini||!sp){$('oe').textContent='Both Initiator and Sponsors are required.';return}
+  if(!(min>0)){$('oe').textContent='Enter a valid voting time.';return}
+  $('oe').textContent='';$('bo').disabled=true;
+  const n=S.items.length+1,now=Date.now();
+  try{
+    await db.doc('items/'+S.code+'_'+n).set({code:S.code,n,type:$('it').value,title:$('ih').value.trim(),initiator:ini,sponsors:sp,minutes:min,startedAt:now,endsAt:now+Math.round(min*60000),closedAt:null,pausedAt:null});
+    $('ih').value=$('ii').value=$('is').value='';
+  }catch(e){$('oe').textContent='Could not open voting.'}
+  $('bo').disabled=false;
+};
+function resultTable(it){
+  const t=tally(it);
+  return`<table class="res"><tr><th>Vote</th><th style="text-align:right">Count</th></tr>
+  <tr><td>Aye</td><td>${t.aye}</td></tr><tr><td>Nay</td><td>${t.nay}</td></tr><tr><td>Abstain</td><td>${t.abs}</td></tr>
+  <tr><td>Not Voting</td><td>${t.nv}</td></tr><tr><td><b>Total present</b></td><td>${t.total}</td></tr></table>
+  <div class="out ${t.out.toLowerCase()}">${t.out}</div>`;
+}
+function renderHist(){
+  const done=S.items.filter(closed).reverse();
+  setHTML($('hist'),done.map(it=>`<div class="card"><span class="tag">${esc(it.type)}</span> <h2 style="display:inline;margin-left:6px">${esc(it.title||'Matter No. '+it.n)}</h2>
+  <dl class="meta"><dt>Initiator</dt><dd>${esc(it.initiator)}</dd><dt>Sponsors</dt><dd>${esc(it.sponsors)}</dd></dl>
+  ${resultTable(it)}<button class="gold" data-dl="${it.n}">Download Results (Image)</button></div>`).join(''));
+}
+$('hist').onclick=e=>{const b=e.target.closest('[data-dl]');if(b)download(S.items.find(i=>i.n==b.dataset.dl))};
+function renderSpk(){
+  const cur=speakingNow(),host=isHost(),mine=S.speakers.find(s=>s.uid===S.uid&&!(s.status==='speaking'&&Date.now()>=s.endsAt));
+  const q=S.speakers.filter(s=>s.status==='queued'),r=S.speakers.filter(s=>s.status==='requested');
+  const nm=s=>`<b>${esc(s.name)}</b> <span class="mut">${esc(s.position)}</span>`;
+  let h='';
+  h+=cur?`<div class="note"><span class="mut">Has the floor</span><br>${nm(cur)}<div class="timer s" id="scd"></div>${host?'<button class="ghost sm" data-act="end" data-uid="'+esc(cur.uid)+'">End speech</button>':''}</div>`:'<p class="sub">No one has the floor.</p>';
+  if(!host){
+    if(!mine)h+=S.session.closed?'':'<button data-act="req" style="width:100%">Request to Speak</button>';
+    else if(mine.status==='requested')h+='<p class="sub" style="margin-top:12px">Your request is awaiting the Chair. <button class="ghost sm" data-act="rm" data-uid="'+esc(S.uid)+'">Withdraw</button></p>';
+    else if(mine.status==='queued')h+='<p class="sub" style="margin-top:12px">You are number '+(q.indexOf(mine)+1)+' on the list. <button class="ghost sm" data-act="rm" data-uid="'+esc(S.uid)+'">Withdraw</button></p>';
+  }
+  h+='<h3>On the List</h3>'+(q.length?'<ol class="q">'+q.map(s=>`<li>${nm(s)}${host?` <button class="sm" data-act="floor" data-uid="${esc(s.uid)}">Give floor</button><button class="ghost sm" data-act="rm" data-uid="${esc(s.uid)}">✕</button>`:''}</li>`).join('')+'</ol>':'<p class="sub">Empty.</p>');
+  h+='<h3>Requests to Speak</h3>'+(r.length?'<ol class="q">'+r.map(s=>`<li>${nm(s)}${host?` <button class="sm" data-act="queue" data-uid="${esc(s.uid)}">Add to list</button><button class="ghost sm" data-act="rm" data-uid="${esc(s.uid)}">✕</button>`:''}</li>`).join('')+'</ol>':'<p class="sub">None.</p>');
+  setHTML($('spkdyn'),h);
+}
+$('spkdyn').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,uid=b.dataset.uid;
+  try{
+    if(a==='req'){const m=me();await sref(S.uid).set({code:S.code,uid:S.uid,name:m.name,position:m.position,status:'requested',at:Date.now()})}
+    else if(a==='rm'||a==='end')await sref(uid).delete();
+    else if(a==='queue')await sref(uid).update({status:'queued',at:Date.now()});
+    else if(a==='floor'){
+      const secs=Math.max(5,parseInt($('ss').value)||60),c=speakingNow();
+      if(c)await sref(c.uid).delete();
+      await sref(uid).update({status:'speaking',endsAt:Date.now()+secs*1000});
+    }
+  }catch(err){}
+};
+function renderRoster(open){
+  const pres=S.session.positions.filter(p=>p.present&&p.name!==hostPos()).length;
+  $('rc').textContent=pres+' voting delegates present · Chair: '+S.session.hostName+' (does not vote)';
+  setHTML($('roster'),S.session.positions.map(p=>{
+    if(!p.present)return`<li class="mut"><div>${esc(p.name)}</div><span>Absent</span></li>`;
+    const m=S.members.find(x=>x.position===p.name);
+    if(!m)return`<li><div>${esc(p.name)}<br><span>Awaiting delegate</span></div><span></span></li>`;
+    if(m.uid===S.session.hostId)return`<li><div>${esc(m.name)} (Chair)<br><span>${esc(p.name)}</span></div><span>Presiding</span></li>`;
+    const v=open&&S.votes.some(x=>x.n===open.n&&x.uid===m.uid),inL=S.speakers.some(s=>s.uid===m.uid);
+    return`<li><div>${esc(m.name)}${m.uid===S.session.hostId?' (Chair)':''}<br><span>${esc(p.name)}</span></div><span>${open?(v?'✓ Voted':'…'):''}${isHost()&&!inL?`<button class="ghost sm" data-uid="${esc(m.uid)}" data-nm="${esc(m.name)}" data-ps="${esc(p.name)}">+ List</button>`:''}</span></li>`}).join(''));
+}
+$('roster').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  try{await sref(b.dataset.uid).set({code:S.code,uid:b.dataset.uid,name:b.dataset.nm,position:b.dataset.ps,status:'queued',at:Date.now()})}catch(err){}
+};
+$('bcs').onclick=async()=>{
+  const b=$('bcs');
+  if(!b._c){b._c=1;b.textContent='Click again to confirm closing the session';setTimeout(()=>{b._c=0;b.textContent='Close Session'},4000);return}
+  b._c=0;b.textContent='Close Session';
+  try{
+    const open=S.items.find(i=>!closed(i));
+    if(open)await db.doc('items/'+S.code+'_'+open.n).update({closedAt:Date.now(),pausedAt:null});
+    await db.doc('sessions/'+S.code).update({closed:true,closedAt:Date.now()});
+  }catch(e){b.textContent='Could not close — try again'}
+};
+$('bl').onclick=()=>{
+  unsubs.forEach(f=>f());unsubs=[];clearInterval(tick);
+  try{localStorage.removeItem('cnmb-last')}catch(e){}
+  S.code=null;$('codepill').classList.add('hidden');show('home');
+};
+async function download(it){
+  const t=tally(it),W=1000,H=720,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d'),serif='Georgia, "Times New Roman", serif';
+  x.fillStyle='#fffdf8';x.fillRect(0,0,W,H);
+  x.fillStyle='#14284b';x.fillRect(0,0,W,110);x.fillStyle='#b08a2e';x.fillRect(0,110,W,6);
+  x.fillStyle='#f6f1e3';x.font='bold 40px '+serif;x.fillText('MUN: CNMB Voting',40,58);
+  x.fillStyle='#d4ae52';x.font='16px '+serif;x.fillText('OFFICIAL RESULTS  ·  SESSION '+S.code,40,90);
+  x.fillStyle='#14284b';x.font='bold 30px '+serif;x.fillText((it.type+(it.title?': '+it.title:'')).slice(0,60),40,175);
+  x.fillStyle='#444';x.font='19px '+serif;
+  x.fillText('Initiator: '+it.initiator.slice(0,80),40,212);x.fillText('Sponsors: '+it.sponsors.slice(0,80),40,242);
+  const rows=[['Aye',t.aye],['Nay',t.nay],['Abstain',t.abs],['Not Voting',t.nv],['Total present',t.total]];
+  let y=275;
+  x.fillStyle='#14284b';x.fillRect(40,y,920,48);x.fillStyle='#f6f1e3';x.font='bold 20px '+serif;x.fillText('VOTE',60,y+31);x.textAlign='right';x.fillText('COUNT',940,y+31);x.textAlign='left';
+  rows.forEach((r,i)=>{y+=48;x.fillStyle=i%2?'#f3efe6':'#fffdf8';x.fillRect(40,y,920,48);x.strokeStyle='#d9d1bd';x.strokeRect(40,y,920,48);
+    x.fillStyle='#1a2238';x.font=(i===4?'bold ':'')+'24px '+serif;x.fillText(r[0],60,y+32);x.textAlign='right';x.fillText(String(r[1]),940,y+32);x.textAlign='left'});
+  const col=t.out==='CARRIED'?'#1f6b3a':t.out==='FAILED'?'#9b2226':'#7a6a2a';
+  x.strokeStyle=col;x.lineWidth=3;x.strokeRect(40,y+75,260,56);x.fillStyle=col;x.font='bold 30px '+serif;x.fillText(t.out,62,y+113);x.lineWidth=1;
+  x.fillStyle='#667';x.font='15px '+serif;x.fillText('Closed '+new Date(endTime(it)).toLocaleString(),330,y+108);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const name='CNMB-'+S.code+'-'+it.type.replace(/\s+/g,'')+'-'+it.n+'.png';
+  try{if(!dl)throw 0;await dl.save({filename:name,data:blob})}
+  catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+}
+init();
+</script>
+</body>
+</html>
